@@ -1,0 +1,213 @@
+@import './variables';
+@import './reset';
+
+body {
+  min-height: 100vh;
+  background: 
+    radial-gradient(ellipse at top, var(--bg-secondary) 0%, transparent 50%),
+    radial-gradient(ellipse at bottom, var(--bg-primary) 0%, var(--bg-primary) 100%);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  backdrop-filter: blur(10px);
+  transition: all var(--transition-normal);
+  
+  &:hover {
+    border-color: var(--border-glow);
+    box-shadow: var(--shadow-glow);
+  }
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+  
+  h3 {
+    font-size: var(--font-lg);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+}
+
+.card-divider {
+  height: 1px;
+  background: var(--border-color);
+  margin: var(--spacing-md) 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  transition: all var(--transition-fast);
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  &.btn-primary {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+    color: var(--text-primary);
+    
+    &:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--color-primary-light), var(--color-primary));
+      box-shadow: 0 4px 12px rgba(26, 115, 232, 0.4);
+    }
+  }
+  
+  &.btn-secondary {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    
+    &:hover:not(:disabled) {
+      border-color: var(--border-glow);
+      background: var(--bg-hover);
+    }
+  }
+  
+  &.btn-success {
+    background: var(--color-success);
+    color: var(--text-primary);
+    
+    &:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+  }
+  
+  &.btn-danger {
+    background: var(--color-danger);
+    color: var(--text-primary);
+    
+    &:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+  }
+  
+  &.btn-sm {
+    padding: var(--spacing-xs) var(--spacing-md);
+    font-size: var(--font-sm);
+  }
+  
+  &.btn-lg {
+    padding: var(--spacing-md) var(--spacing-xl);
+    font-size: var(--font-lg);
+  }
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-xs);
+  font-weight: 500;
+  
+  &.badge-success {
+    background: rgba(52, 168, 83, 0.2);
+    color: var(--color-success);
+  }
+  
+  &.badge-warning {
+    background: rgba(251, 188, 4, 0.2);
+    color: var(--color-warning);
+  }
+  
+  &.badge-danger {
+    background: rgba(234, 67, 53, 0.2);
+    color: var(--color-danger);
+  }
+  
+  &.badge-info {
+    background: rgba(66, 133, 244, 0.2);
+    color: var(--color-info);
+  }
+  
+  &.badge-muted {
+    background: rgba(95, 99, 104, 0.2);
+    color: var(--text-muted);
+  }
+}
+
+.grid {
+  display: grid;
+  gap: var(--spacing-lg);
+}
+
+.grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.grid-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.gap-sm {
+  gap: var(--spacing-sm);
+}
+
+.gap-md {
+  gap: var(--spacing-md);
+}
+
+.gap-lg {
+  gap: var(--spacing-lg);
+}
+
+.text-number {
+  font-family: var(--font-number);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 5px var(--border-glow); }
+  50% { box-shadow: 0 0 20px var(--border-glow), 0 0 30px var(--border-glow); }
+}
+
+.animate-pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.animate-glow {
+  animation: glow 2s ease-in-out infinite;
+}

@@ -1,0 +1,122 @@
+.navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-md) var(--spacing-xl);
+  background: linear-gradient(180deg, var(--bg-secondary) 0%, rgba(15, 40, 71, 0.95) 100%);
+  border-bottom: 1px solid var(--border-color);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: var(--z-dropdown);
+  
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xl);
+  }
+  
+  &__logo {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    text-decoration: none;
+  }
+  
+  &__logo-icon {
+    font-size: var(--font-2xl);
+  }
+  
+  &__logo-text {
+    font-size: var(--font-lg);
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: 0.5px;
+  }
+  
+  &__logo-highlight {
+    color: var(--color-primary);
+  }
+  
+  &__links {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+  }
+  
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-md);
+    font-size: var(--font-md);
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: all var(--transition-fast);
+    text-decoration: none;
+    
+    &:hover {
+      color: var(--text-primary);
+      background: var(--bg-tertiary);
+    }
+    
+    &--active {
+      color: var(--text-primary);
+      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+      box-shadow: 0 2px 8px rgba(26, 115, 232, 0.3);
+    }
+  }
+  
+  &__link-icon {
+    font-size: var(--font-md);
+  }
+  
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-lg);
+  }
+  
+  &__time {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--spacing-xs);
+  }
+  
+  &__date {
+    font-size: var(--font-sm);
+    color: var(--text-secondary);
+  }
+  
+  &__clock {
+    font-size: var(--font-xl);
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 1px;
+  }
+  
+  &__mode {
+    padding: var(--spacing-xs) var(--spacing-md);
+    border-radius: var(--radius-md);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    transition: all var(--transition-normal);
+    
+    &--admin {
+      background: rgba(234, 67, 53, 0.1);
+      border-color: var(--color-danger);
+    }
+  }
+  
+  &__mode-badge {
+    font-size: var(--font-sm);
+    font-weight: 500;
+    color: var(--text-secondary);
+    
+    .navigation__mode--admin & {
+      color: var(--color-danger);
+    }
+  }
+}
