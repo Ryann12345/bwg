@@ -105,15 +105,16 @@
   
   &__tooltip {
     position: absolute;
-    right: 0;
+    left: 0;
     top: 0;
-    width: 280px;
+    width: 260px;
     background: var(--bg-secondary);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
     padding: var(--spacing-md);
     box-shadow: var(--shadow-lg);
-    z-index: 100;
+    z-index: 50;
+    pointer-events: none;
   }
   
   &__tooltip-header {

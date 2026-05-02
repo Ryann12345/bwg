@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { 
   hallApi, 
   exhibitApi, 
@@ -14,8 +14,64 @@ import type {
   Statistics 
 } from '@/types';
 import { StatCard, FloorMap } from '@/components';
+import { useRefresh } from '@/contexts';
 import { getCrowdLevelLabel, getCrowdLevelColor, formatTime } from '@/utils';
 import './VisitorPage.scss';
+
+interface ConfirmModalProps {
+  isOpen: boolean;
+  title: string;
+  message: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+const ConfirmModal: React.FC<ConfirmModalProps> = ({
+  isOpen,
+  title,
+  message,
+  onConfirm,
+  onCancel,
+}) => {
+  if (!isOpen) return null;
+
+  return (
+    <div className="modal-overlay" onClick={onCancel}>
+      <div className="modal card confirm-modal" onClick={e => e.stopPropagation()}>
+        <div className="modal__header">
+          <h3>{title}</h3>
+        </div>
+        <div className="modal__body">
+          <p>{message}</p>
+        </div>
+        <div className="modal__footer">
+          <button className="btn btn-secondary" onClick={onCancel}>
+            取消
+          </button>
+          <button className="btn btn-primary" onClick={onConfirm}>
+            确认
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+interface ToastProps {
+  message: string;
+  type: 'success' | 'error';
+  isVisible: boolean;
+}
+
+const Toast: React.FC<ToastProps> = ({ message, type, isVisible }) => {
+  if (!isVisible) return null;
+
+  return (
+    <div className={`toast toast--${type}`}>
+      {message}
+    </div>
+  );
+};
 
 export const VisitorPage: React.FC = () => {
   const [halls, setHalls] = useState<ExhibitionHall[]>([]);
@@ -24,6 +80,20 @@ export const VisitorPage: React.FC = () => {
   const [sessions, setSessions] = useState<TourSession[]>([]);
   const [statistics, setStatistics] = useState<Statistics | null>(null);
   const [loading, setLoading] = useState(true);
+  const [selectedFloor, setSelectedFloor] = useState(1);
+  
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    session: TourSession | null;
+  }>({ isOpen: false, session: null });
+  
+  const [toast, setToast] = useState<{
+    isVisible: boolean;
+    message: string;
+    type: 'success' | 'error';
+  }>({ isVisible: false, message: '', type: 'success' });
+  
+  const { refreshKey } = useRefresh();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -53,7 +123,47 @@ export const VisitorPage: React.FC = () => {
     };
 
     fetchData();
+  }, [refreshKey]);
+
+  const showToast = useCallback((message: string, type: 'success' | 'error') => {
+    setToast({ isVisible: true, message, type });
+    setTimeout(() => {
+      setToast(prev => ({ ...prev, isVisible: false }));
+    }, 3000);
   }, []);
+
+  const handleReserveClick = useCallback((session: TourSession) => {
+    if (session.status === 'ended') {
+      showToast('该场次已结束', 'error');
+      return;
+    }
+    if (session.currentParticipants >= session.maxParticipants) {
+      showToast('该场次已满员', 'error');
+      return;
+    }
+    setConfirmModal({ isOpen: true, session });
+  }, [showToast]);
+
+  const handleConfirmReserve = useCallback(async () => {
+    if (!confirmModal.session) return;
+    
+    const result = await tourSessionApi.joinSession(confirmModal.session.id);
+    
+    if (result.success) {
+      setSessions(prev => 
+        prev.map(s => 
+          s.id === confirmModal.session!.id 
+            ? { ...s, currentParticipants: s.currentParticipants + 1 }
+            : s
+        )
+      );
+      showToast('预约成功！', 'success');
+    } else {
+      showToast(result.message, 'error');
+    }
+    
+    setConfirmModal({ isOpen: false, session: null });
+  }, [confirmModal.session, showToast]);
 
   const getCrowdColorClass = (level: string) => {
     switch (level) {
@@ -110,7 +220,11 @@ export const VisitorPage: React.FC = () => {
 
       <div className="visitor-page__main grid grid-2">
         <div className="visitor-page__map-section">
-          <FloorMap halls={halls} />
+          <FloorMap 
+            halls={halls} 
+            floor={selectedFloor}
+            onFloorChange={setSelectedFloor}
+          />
         </div>
 
         <div className="visitor-page__right-panel">
@@ -164,8 +278,15 @@ export const VisitorPage: React.FC = () => {
                   <span className="session-item__participants text-number">
                     {session.currentParticipants}/{session.maxParticipants}人
                   </span>
-                  <button className="btn btn-primary btn-sm">
-                    预约
+                  <button 
+                    className="btn btn-primary btn-sm"
+                    onClick={() => handleReserveClick(session)}
+                    disabled={
+                      session.status === 'ended' || 
+                      session.currentParticipants >= session.maxParticipants
+                    }
+                  >
+                    {session.currentParticipants >= session.maxParticipants ? '已满' : '预约'}
                   </button>
                 </div>
               </div>
@@ -254,6 +375,20 @@ export const VisitorPage: React.FC = () => {
           ))}
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        title="确认预约"
+        message={`确定要预约 "${confirmModal.session?.hallName}" 的讲解场次吗？\n讲解员：${confirmModal.session?.guideName}\n时间：${confirmModal.session?.startTime} - ${confirmModal.session?.endTime}`}
+        onConfirm={handleConfirmReserve}
+        onCancel={() => setConfirmModal({ isOpen: false, session: null })}
+      />
+
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        isVisible={toast.isVisible}
+      />
     </div>
   );
 };
