@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import type { ExhibitionHall } from '@/types';
 import { getCrowdLevelColor, getCrowdLevelLabel, getHallStatusLabel } from '@/utils';
 import './FloorMap.scss';
@@ -7,6 +7,7 @@ interface FloorMapProps {
   halls: ExhibitionHall[];
   floor?: number;
   onHallClick?: (hall: ExhibitionHall) => void;
+  onFloorChange?: (floor: number) => void;
   selectedHallId?: string;
 }
 
@@ -14,12 +15,18 @@ export const FloorMap: React.FC<FloorMapProps> = ({
   halls,
   floor = 1,
   onHallClick,
+  onFloorChange,
   selectedHallId,
 }) => {
   const [hoveredHall, setHoveredHall] = useState<string | null>(null);
   
   const floorHalls = halls.filter(h => h.floor === floor);
   const availableFloors = [...new Set(halls.map(h => h.floor))].sort();
+  
+  const handleFloorClick = useCallback((f: number) => {
+    onFloorChange?.(f);
+    setHoveredHall(null);
+  }, [onFloorChange]);
 
   const getHallStyle = (hall: ExhibitionHall): React.CSSProperties => {
     const baseColor = getCrowdLevelColor(hall.crowdLevel);
@@ -55,7 +62,9 @@ export const FloorMap: React.FC<FloorMapProps> = ({
           {availableFloors.map(f => (
             <button
               key={f}
+              type="button"
               className={`floor-map__floor-btn ${floor === f ? 'floor-map__floor-btn--active' : ''}`}
+              onClick={() => handleFloorClick(f)}
             >
               {f}F
             </button>

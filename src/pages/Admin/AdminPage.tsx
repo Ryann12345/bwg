@@ -13,6 +13,7 @@ import type {
   HallStatus 
 } from '@/types';
 import { StatCard } from '@/components';
+import { useRefresh } from '@/contexts';
 import { getHallStatusLabel, getHallStatusColor, getScheduleTypeLabel, getScheduleTypeColor } from '@/utils';
 import './AdminPage.scss';
 
@@ -49,6 +50,8 @@ export const AdminPage: React.FC = () => {
     hallId: '',
     type: 'tour',
   });
+  
+  const { triggerRefresh } = useRefresh();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -96,6 +99,7 @@ export const AdminPage: React.FC = () => {
     if (capacityResult.success && statusResult.success) {
       const result = await hallApi.getAllHalls();
       if (result.success) setHalls(result.data);
+      triggerRefresh();
     }
     
     setEditingHall(null);
